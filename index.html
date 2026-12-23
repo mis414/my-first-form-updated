@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drapesy ERP voice portal demo</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="side">
+      <div class="brand"><i>D</i><div>Drapesy ERP<small>Central portal</small></div></div>
+      <nav class="nav" id="nav">
+        <button data-go="dashboard" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+        <button data-go="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>New enquiry</button>
+        <button data-go="enquiries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Enquiries<span class="cnt" id="cntEnq">0</span></button>
+        <button data-go="associates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .6 3.2 2.6 3.5 5.5"/></svg>Associates</button>
+        <button data-go="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Follow-ups &amp; alerts<span class="cnt" id="cntAl">0</span></button>
+        <div class="navlab">Other modules</div>
+        <button data-go="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>Orders</button>
+        <button data-go="soon" data-mod="Inventory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>Inventory<span class="demo">soon</span></button>
+        <button data-go="soon" data-mod="Production"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Production<span class="demo">soon</span></button>
+      </nav>
+      <div class="sfoot"><b>Demo mode</b>Sample data only. Nothing is saved or sent.</div>
+    </aside>
+
+    <!-- ============ MAIN COLUMN ============ -->
+    <div class="mainc">
+
+      <header class="topbar">
+        <form class="cmd" id="cmdForm" autocomplete="off">
+          <input id="cmdIn" placeholder="Type a command, e.g. “new enquiry dalo”" aria-label="Command">
+          <button type="submit" aria-label="Send command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+        <button class="askbtn" id="askBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Assistant</button>
+        <div class="who"><span>Sales desk · Admin</span><i>AD</i></div>
+      </header>
+
+      <main class="content" id="content">
+
+        <!-- DASHBOARD -->
+        <section class="view" id="v-dashboard">
+          <div class="ph"><div><h1>Good morning, Admin</h1><p>Drapesy sales desk · <span id="today"></span></p></div><button class="btn pri" data-go="new">+ New enquiry</button></div>
+          <div class="kpis" id="kpis"></div>
+          <div class="cols">
+            <div class="card"><div class="ch"><h3>Recent enquiries</h3><a data-go="enquiries">View all</a></div><div class="rows" id="dashRecent"></div></div>
+            <div>
+              <div class="card voicehero"><div class="ch"><h3>Talk to the portal</h3></div><p>Tap the mic in the assistant panel, or tap a phrase below. Hindi-English mix is fine.</p><div class="tries" id="tries"></div></div>
+              <div class="card"><div class="ch"><h3>Next alerts</h3><a data-go="alerts">All alerts</a></div><div class="rows" id="dashAlerts"></div></div>
+            </div>
+          </div>
+          <p class="note">Sample data for this demo.</p>
+        </section>
+
+        <!-- ENQUIRIES -->
+        <section class="view" id="v-enquiries" hidden>
+          <div class="ph"><div><h1>Enquiries</h1><p>Every registered enquiry, newest first.</p></div><button class="btn pri" data-go="new">+ New enquiry</button></div>
+          <div class="card scroll"><table class="stack"><thead><tr><th>Enquiry</th><th>Customer</th><th>Lead</th><th>Enquiry type</th><th>Associate</th><th>Status</th></tr></thead><tbody id="enqBody"></tbody></table></div>
+        </section>
+
+        <!-- ASSOCIATES -->
+        <section class="view" id="v-associates" hidden>
+          <div class="ph"><div><h1>Associates</h1><p>Architects and interior designers linked to Drapesy.</p></div><button class="btn pri" id="addAssocTop">+ Add associate</button></div>
+          <div class="card scroll"><table class="stack"><thead><tr><th>Code</th><th>Name</th><th>Company</th><th>Contact</th><th>Type</th><th>Referrals</th></tr></thead><tbody id="ascBody"></tbody></table></div>
+        </section>
+
+        <!-- ALERTS -->
+        <section class="view" id="v-alerts" hidden>
+          <div class="ph"><div><h1>Follow-ups &amp; alerts</h1><p>WhatsApp, email and reminders queued automatically after each enquiry.</p></div><button class="btn acc" id="sendAll">Send all due now</button></div>
+          <div class="card scroll"><table class="stack"><thead><tr><th>When</th><th>Channel</th><th>To</th><th>Message</th><th>Status</th><th></th></tr></thead><tbody id="alBody"></tbody></table></div>
+          <p class="note">Simulated in this demo. In the live ERP these go out through the WhatsApp Business API and Gmail from Apps Script triggers.</p>
+        </section>
+
+        <!-- ORDERS -->
+        <section class="view" id="v-orders" hidden>
+          <div class="ph"><div><h1>Orders</h1><p>Confirmed orders and their production stage.</p></div></div>
+          <div class="card scroll"><table class="stack"><thead><tr><th>Order</th><th>Customer</th><th>Product</th><th>Value</th><th>Stage</th><th>Due</th></tr></thead><tbody id="ordBody"></tbody></table></div>
+          <p class="note">Sample orders for this demo.</p>
+        </section>
+
+        <!-- SOON -->
+        <section class="view" id="v-soon" hidden>
+          <div class="card soon"><h2 id="soonT">Module</h2><p class="note">This module is a placeholder in the demo. It will plug into the same voice assistant, e.g. “stock of linen sheer check karo”.</p></div>
+        </section>
+
+        <!-- NEW ENQUIRY -->
+        <section class="view" id="v-new" hidden>
+          <div class="ph"><div><h1>Enquiry registration form</h1><p>Fill it by hand, or let the assistant fill it as you speak. Fields marked <b style="color:var(--err)">*</b> are required.</p></div></div>
+
+          <div id="formView">
+            <div class="modebar" id="modebar">Manual mode · tap the mic or say “new enquiry” to switch to voice at any point, even half-way through.</div>
+
+            <section class="card fcard">
+              <div class="card-h"><span class="num">1</span><div><h2>Customer</h2><p>Who is enquiring</p></div></div>
+              <div class="grid two">
+                <div class="f full" data-k="name"><label for="cName">Customer name <b>*</b></label><input type="text" id="cName" autocomplete="off" maxlength="100"></div>
+                <div class="f" data-k="phone"><label for="cPhone">Customer number <b>*</b></label><input type="tel" id="cPhone" inputmode="tel" maxlength="16" placeholder="e.g. 9876543210"></div>
+                <div class="f" data-k="email"><label for="cEmail">Customer email</label><input type="email" id="cEmail" inputmode="email" maxlength="120"></div>
+                <div class="f full" data-k="ctype"><span class="lab">Type of customer <b>*</b></span><div class="choices seg" id="ctypeBox"></div></div>
+                <div class="f full" id="bizAssocBox" data-k="bizCode" hidden>
+                  <label for="bizAcid">Business Associate Code <b>*</b></label>
+                  <div class="idrow">
+                    <input type="text" id="bizAcid" autocomplete="off" maxlength="30" placeholder="e.g. ASC-0001">
+                    <button type="button" class="ibtn" id="bizFindBtn" aria-label="Search associates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+                    <button type="button" class="ibtn gen" id="bizAddBtn" aria-label="Add a new associate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
+                  </div>
+                  <div id="bizNote" class="idnote" hidden></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card fcard">
+              <div class="card-h"><span class="num">2</span><div><h2>Lead</h2><p>Direction and source of the lead</p></div></div>
+              <div class="grid two">
+                <div class="f full" data-k="lead"><span class="lab">Type of lead <b>*</b></span><div class="choices seg" id="leadBox"></div></div>
+                <div class="f full" data-k="source"><label for="source">Source of lead <b>*</b></label><select id="source"><option value="">Select</option></select></div>
+                <div class="f full" id="refAssocBox" data-k="refCode" hidden>
+                  <label for="refAcid">Referral Associate Code <b>*</b></label>
+                  <div class="idrow">
+                    <input type="text" id="refAcid" autocomplete="off" maxlength="30" placeholder="e.g. ASC-0001">
+                    <button type="button" class="ibtn" id="refFindBtn" aria-label="Search associates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+                    <button type="button" class="ibtn gen" id="refAddBtn" aria-label="Add a new associate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
+                  </div>
+                  <div id="refNote" class="idnote" hidden></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card fcard">
+              <div class="card-h"><span class="num">3</span><div><h2>Enquiry</h2><p>What the customer is asking for</p></div></div>
+              <div class="grid">
+                <div class="f" data-k="etype"><span class="lab">Type of enquiry <b>*</b></span><div class="choices seg" id="etypeBox"></div></div>
+                <div class="f" id="qtypeWrap" data-k="qtype" hidden><span class="lab">Select query type <b>*</b></span><div class="choices" id="qtypeBox"></div></div>
+                <div class="f" id="detailsWrap" data-k="details" hidden><label for="details" id="detailsL">Details <b>*</b></label><textarea id="details" maxlength="2000"></textarea></div>
+                <div class="f" id="refWrap" data-k="images" hidden>
+                  <span class="lab">Reference image <b>*</b></span>
+                  <label class="drop" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><span id="dropTxt">Tap to take a photo or choose images</span></label>
+                  <input type="file" id="file" accept="image/*" multiple hidden>
+                  <div class="thumbs" id="thumbs"></div>
+                  <span class="note" id="imgNote"></span>
+                </div>
+              </div>
+            </section>
+
+            <div class="errbox" id="errBox" hidden></div>
+            <button class="btn pri bigbtn" id="submit" type="button">Register enquiry</button>
+          </div>
+
+          <section class="card done" id="doneView" hidden>
+            <div class="tick">✓</div>
+            <h2>Enquiry registered</h2>
+            <p>Saved successfully. Enquiry number:</p>
+            <div class="eid" id="doneId"></div>
+            <dl class="sum" id="doneSum"></dl>
+            <div class="queued" id="doneQ"></div>
+            <button class="btn pri bigbtn" id="again" type="button">Register another enquiry</button>
+          </section>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ============ SCRIM + ASSISTANT ============ -->
+    <div class="scrim" id="scrim"></div>
+    <aside class="asst" id="asst" aria-label="Voice assistant">
+      <div class="ah">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+        <div><h3>Drapesy assistant</h3><small id="aState">Ready · speak or type</small></div>
+        <button class="x" id="asstClose" aria-label="Close assistant">×</button>
+      </div>
+      <div class="tgl">
+        <button id="tSpeak" aria-pressed="true">Voice replies</button>
+        <button id="tHands" aria-pressed="false">Hands-free</button>
+        <button class="demo" id="tDemo">▶ Guided demo</button>
+      </div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <div class="engine" id="engine">Checking voice…</div>
+      <form class="inrow" id="chatForm" autocomplete="off">
+        <button type="button" class="mic" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <input id="chatIn" placeholder="Or type here…" aria-label="Message to assistant">
+        <button type="submit" class="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+    </aside>
+    <button class="fab" id="fab" aria-label="Open voice assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+
+  </div>
+
+  <!-- ============ ASSOCIATE MODAL ============ -->
+  <div class="modal" id="assocModal" hidden role="dialog" aria-modal="true" aria-labelledby="assocTitle">
+    <div class="modal-card">
+      <div class="modal-h"><h3 id="assocTitle">Associate</h3><button type="button" class="modal-x" id="assocClose" aria-label="Close">×</button></div>
+      <div class="modal-body">
+        <div class="tabs"><button type="button" class="tab on" id="tabSearch">Search</button><button type="button" class="tab" id="tabAdd">Add new</button></div>
+        <div id="paneSearch">
+          <div class="f"><label for="assocSearch">Search by name, company, contact number or code</label><input type="text" id="assocSearch" placeholder="Type to filter…"></div>
+          <div class="assoc-list" id="assocResults"></div>
+        </div>
+        <div id="paneAdd" hidden>
+          <p class="note" style="margin-top:0">In the live ERP this pane embeds your separate Associate web app (ASSOCIATE_FORM_URL). Here it is a quick stand-in.</p>
+          <div class="grid two">
+            <div class="f full"><label for="aName">Name <b>*</b></label><input type="text" id="aName"></div>
+            <div class="f"><label for="aComp">Company</label><input type="text" id="aComp"></div>
+            <div class="f"><label for="aPhone">Contact number <b>*</b></label><input type="tel" id="aPhone"></div>
+            <div class="f full"><label for="aType">Associate type</label><select id="aType"><option>Architect</option><option>Interior Designer</option></select></div>
+          </div>
+          <div class="errbox" id="aErr" hidden style="margin-top:12px"></div>
+          <button type="button" class="btn pri bigbtn" id="aSave" style="margin-top:14px">Save associate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- External JS (defer ensures DOM is ready) -->
+  <script src="script.js?v=1" defer></script>
+
+</body>
+</html>
