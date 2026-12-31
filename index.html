@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- External CSS -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 
 <body>
@@ -64,7 +64,7 @@
         <!-- ENQUIRIES -->
         <section class="view" id="v-enquiries" hidden>
           <div class="ph"><div><h1>Enquiries</h1><p>Every registered enquiry, newest first.</p></div><button class="btn pri" data-go="new">+ New enquiry</button></div>
-          <div class="card scroll"><table class="stack"><thead><tr><th>Enquiry</th><th>Customer</th><th>Lead</th><th>Enquiry type</th><th>Associate</th><th>Status</th></tr></thead><tbody id="enqBody"></tbody></table></div>
+          <div class="card scroll"><table class="stack"><thead><tr><th>Enquiry</th><th>Customer</th><th>Lead</th><th>Enquiry type</th><th>Linked code</th><th>Status</th></tr></thead><tbody id="enqBody"></tbody></table></div>
         </section>
 
         <!-- ASSOCIATES -->
@@ -100,49 +100,67 @@
             <div class="modebar" id="modebar">Manual mode · tap the mic or say “new enquiry” to switch to voice at any point, even half-way through.</div>
 
             <section class="card fcard">
-              <div class="card-h"><span class="num">1</span><div><h2>Customer</h2><p>Who is enquiring</p></div></div>
-              <div class="grid two">
-                <div class="f full" data-k="name"><label for="cName">Customer name <b>*</b></label><input type="text" id="cName" autocomplete="off" maxlength="100"></div>
-                <div class="f" data-k="phone"><label for="cPhone">Customer number <b>*</b></label><input type="tel" id="cPhone" inputmode="tel" maxlength="16" placeholder="e.g. 9876543210"></div>
-                <div class="f" data-k="email"><label for="cEmail">Customer email</label><input type="email" id="cEmail" inputmode="email" maxlength="120"></div>
-                <div class="f full" data-k="ctype"><span class="lab">Type of customer <b>*</b></span><div class="choices seg" id="ctypeBox"></div></div>
-                <div class="f full" id="bizAssocBox" data-k="bizCode" hidden>
-                  <label for="bizAcid">Business Associate Code <b>*</b></label>
-                  <div class="idrow">
-                    <input type="text" id="bizAcid" autocomplete="off" maxlength="30" placeholder="e.g. ASC-0001">
-                    <button type="button" class="ibtn" id="bizFindBtn" aria-label="Search associates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-                    <button type="button" class="ibtn gen" id="bizAddBtn" aria-label="Add a new associate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
-                  </div>
-                  <div id="bizNote" class="idnote" hidden></div>
-                </div>
-              </div>
+              <div class="card-h"><span class="num">1</span><div><h2>Lead</h2><p>Who started the conversation</p></div></div>
+              <div class="f" data-k="lead"><span class="lab">Is this an incoming or an outbound lead? <b>*</b></span><div class="choices seg" id="leadBox"></div>
+                <span class="note">Incoming: the customer contacted us. Outbound: we contacted an existing customer with a greeting or follow-up reminder.</span></div>
             </section>
 
-            <section class="card fcard">
-              <div class="card-h"><span class="num">2</span><div><h2>Lead</h2><p>Direction and source of the lead</p></div></div>
-              <div class="grid two">
-                <div class="f full" data-k="lead"><span class="lab">Type of lead <b>*</b></span><div class="choices seg" id="leadBox"></div></div>
-                <div class="f full" data-k="source"><label for="source">Source of lead <b>*</b></label><select id="source"><option value="">Select</option></select></div>
-                <div class="f full" id="refAssocBox" data-k="refCode" hidden>
-                  <label for="refAcid">Referral Associate Code <b>*</b></label>
+            <section class="card fcard" id="custCard" hidden>
+              <div class="card-h"><span class="num">2</span><div><h2 id="custH">Customer</h2><p id="custSub"></p></div></div>
+
+              <!-- Outbound: existing customer, by unique code -->
+              <div id="outBox" hidden>
+                <div class="f full" id="custCodeBox" data-k="custCode">
+                  <label for="custAcid">Customer code <b>*</b></label>
                   <div class="idrow">
-                    <input type="text" id="refAcid" autocomplete="off" maxlength="30" placeholder="e.g. ASC-0001">
-                    <button type="button" class="ibtn" id="refFindBtn" aria-label="Search associates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-                    <button type="button" class="ibtn gen" id="refAddBtn" aria-label="Add a new associate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
+                    <div class="combo">
+                      <input type="text" id="custAcid" autocomplete="off" maxlength="60" placeholder="Search by name, number, company or code" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="custList">
+                      <div class="combo-list" id="custList" role="listbox" aria-label="Customer code" hidden></div>
+                    </div>
+                  </div>
+                  <div id="custNote" class="idnote" hidden></div>
+                </div>
+              </div>
+
+              <!-- Incoming: new customer and source of lead -->
+              <div class="grid two" id="inBox" hidden>
+                <div class="f full" data-k="name"><label for="cName">Customer name <b>*</b></label><input type="text" id="cName" autocomplete="off" maxlength="100"></div>
+                <div class="f" data-k="phone"><label for="cPhone">Customer number <b>*</b></label><input type="tel" id="cPhone" inputmode="tel" maxlength="16" placeholder="e.g. 9876543210"></div>
+                <div class="f" data-k="email"><label for="cEmail">Customer email (optional)</label><input type="email" id="cEmail" inputmode="email" maxlength="120"></div>
+                <div class="f full" data-k="ctype"><span class="lab">Is this an end customer or a business owner? <b>*</b></span><div class="choices seg" id="ctypeBox"></div><span class="note">Business owner: looking for products for their project or business.</span></div>
+                <div class="f full" data-k="source"><label for="source">Source of lead <b>*</b></label><select id="source"><option value="">Select</option></select></div>
+                <div class="f full" id="empBox" data-k="empCode" hidden>
+                  <label for="empAcid">Employee code <b>*</b></label>
+                  <div class="idrow">
+                    <div class="combo">
+                      <input type="text" id="empAcid" autocomplete="off" maxlength="60" placeholder="Search by name, number, designation or department" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="empList">
+                      <div class="combo-list" id="empList" role="listbox" aria-label="Employee code" hidden></div>
+                    </div>
+                  </div>
+                  <div id="empNote" class="idnote" hidden></div>
+                </div>
+                <div class="f full" id="refAssocBox" data-k="refCode" hidden>
+                  <label for="refAcid">Associate code <b>*</b></label>
+                  <div class="idrow">
+                    <div class="combo">
+                      <input type="text" id="refAcid" autocomplete="off" maxlength="60" placeholder="Search by name, company, number or address" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="refList">
+                      <div class="combo-list" id="refList" role="listbox" aria-label="Associate code" hidden></div>
+                    </div>
+                    <button type="button" class="ibtn gen" id="refAddBtn" aria-label="Create new associate code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
                   </div>
                   <div id="refNote" class="idnote" hidden></div>
                 </div>
               </div>
             </section>
 
-            <section class="card fcard">
+            <section class="card fcard" id="enqCard" hidden>
               <div class="card-h"><span class="num">3</span><div><h2>Enquiry</h2><p>What the customer is asking for</p></div></div>
               <div class="grid">
-                <div class="f" data-k="etype"><span class="lab">Type of enquiry <b>*</b></span><div class="choices seg" id="etypeBox"></div></div>
+                <div class="f" data-k="etype"><span class="lab">Is this a query or a requirement? <b>*</b></span><div class="choices seg" id="etypeBox"></div></div>
                 <div class="f" id="qtypeWrap" data-k="qtype" hidden><span class="lab">Select query type <b>*</b></span><div class="choices" id="qtypeBox"></div></div>
                 <div class="f" id="detailsWrap" data-k="details" hidden><label for="details" id="detailsL">Details <b>*</b></label><textarea id="details" maxlength="2000"></textarea></div>
                 <div class="f" id="refWrap" data-k="images" hidden>
-                  <span class="lab">Reference image <b>*</b></span>
+                  <span class="lab">Design photo <b>*</b></span>
                   <label class="drop" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><span id="dropTxt">Tap to take a photo or choose images</span></label>
                   <input type="file" id="file" accept="image/*" multiple hidden>
                   <div class="thumbs" id="thumbs"></div>
@@ -198,23 +216,18 @@
   <!-- ============ ASSOCIATE MODAL ============ -->
   <div class="modal" id="assocModal" hidden role="dialog" aria-modal="true" aria-labelledby="assocTitle">
     <div class="modal-card">
-      <div class="modal-h"><h3 id="assocTitle">Associate</h3><button type="button" class="modal-x" id="assocClose" aria-label="Close">×</button></div>
+      <div class="modal-h"><h3 id="assocTitle">Create associate code</h3><button type="button" class="modal-x" id="assocClose" aria-label="Close">×</button></div>
       <div class="modal-body">
-        <div class="tabs"><button type="button" class="tab on" id="tabSearch">Search</button><button type="button" class="tab" id="tabAdd">Add new</button></div>
-        <div id="paneSearch">
-          <div class="f"><label for="assocSearch">Search by name, company, contact number or code</label><input type="text" id="assocSearch" placeholder="Type to filter…"></div>
-          <div class="assoc-list" id="assocResults"></div>
-        </div>
-        <div id="paneAdd" hidden>
-          <p class="note" style="margin-top:0">In the live ERP this pane embeds your separate Associate web app (ASSOCIATE_FORM_URL). Here it is a quick stand-in.</p>
+        <p class="note" style="margin-top:0">Enter the basic details to create the code. The rest can be completed later.</p>
+        <div>
           <div class="grid two">
-            <div class="f full"><label for="aName">Name <b>*</b></label><input type="text" id="aName"></div>
-            <div class="f"><label for="aComp">Company</label><input type="text" id="aComp"></div>
-            <div class="f"><label for="aPhone">Contact number <b>*</b></label><input type="tel" id="aPhone"></div>
-            <div class="f full"><label for="aType">Associate type</label><select id="aType"><option>Architect</option><option>Interior Designer</option></select></div>
+            <div class="f full"><label for="aName">Associate name <b>*</b></label><input type="text" id="aName" autocomplete="off" maxlength="100"></div>
+            <div class="f"><label for="aPhone">Associate number <b>*</b></label><input type="tel" id="aPhone" inputmode="tel" autocomplete="off" maxlength="16"></div>
+            <div class="f"><label for="aComp">Company name <b>*</b></label><input type="text" id="aComp" autocomplete="off" maxlength="100"></div>
+            <div class="f full"><label for="aType">Associate type</label><select id="aType"><option value="">Complete later</option><option>Architect</option><option>Interior Designer</option></select></div>
           </div>
           <div class="errbox" id="aErr" hidden style="margin-top:12px"></div>
-          <button type="button" class="btn pri bigbtn" id="aSave" style="margin-top:14px">Save associate</button>
+          <button type="button" class="btn pri bigbtn" id="aSave" style="margin-top:14px">Create code</button>
         </div>
       </div>
     </div>
@@ -223,7 +236,7 @@
   <div class="toast" id="toast" hidden></div>
 
   <!-- External JS (defer ensures DOM is ready) -->
-  <script src="script.js?v=1" defer></script>
+  <script src="script.js?v=2" defer></script>
 
 </body>
 </html>

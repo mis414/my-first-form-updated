@@ -29,13 +29,14 @@ const ahead = mins => new Date(Date.now() + mins * 60000);
 /* ================= FORM CONFIG ================= */
 
 const CFG = {
-  customerTypes: ['End consumer', 'Business'],
+  customerTypes: ['End customer', 'Business owner'],
   leadTypes: ['Incoming', 'Outbound'],
   leadSources: ['Google Profile','Walk-in','Instagram','Facebook','WhatsApp','Website','Customer Referral','Employee Referral','Architect or Interior Designer Referral'],
+  employeeSource: 'Employee Referral',
   referralSource: 'Architect or Interior Designer Referral',
   enquiryTypes: ['Query', 'Requirement'],
-  queryTypes: ['Design','Product','Pricing','Timeline','Customer design reference'],
-  refQuery: 'Customer design reference',
+  queryTypes: ['Design','Product','Pricing','Timeline','Custom design reference'],
+  refQuery: 'Custom design reference',
   maxImages: 5
 };
 
@@ -44,19 +45,32 @@ const CFG = {
 
 const DB = {
   associates: [
-    {code:'ASC-0001', name:'Ar. Neha Sharma', company:'Studio Nest', phone:'9820011223', type:'Architect'},
-    {code:'ASC-0002', name:'Rohit Verma', company:'Verma Interiors', phone:'9811045566', type:'Interior Designer'},
-    {code:'ASC-0003', name:'Priya Iyer', company:'Iyer Design Lab', phone:'9845078899', type:'Interior Designer'},
-    {code:'ASC-0004', name:'Ar. Karan Malhotra', company:'KM Architects', phone:'9873312244', type:'Architect'},
-    {code:'ASC-0005', name:'Sana Qureshi', company:'Loom & Light', phone:'9930045123', type:'Interior Designer'}
+    {code:'ASC-0001', name:'Ar. Neha Sharma', company:'Studio Nest', phone:'9820011223', type:'Architect', address:'Bandra West, Mumbai'},
+    {code:'ASC-0002', name:'Rohit Verma', company:'Verma Interiors', phone:'9811045566', type:'Interior Designer', address:'Lajpat Nagar, Delhi'},
+    {code:'ASC-0003', name:'Priya Iyer', company:'Iyer Design Lab', phone:'9845078899', type:'Interior Designer', address:'Indiranagar, Bengaluru'},
+    {code:'ASC-0004', name:'Ar. Karan Malhotra', company:'KM Architects', phone:'9873312244', type:'Architect', address:'Sector 29, Gurugram'},
+    {code:'ASC-0005', name:'Sana Qureshi', company:'Loom & Light', phone:'9930045123', type:'Interior Designer', address:'Lower Parel, Mumbai'}
+  ],
+  // Existing customers / partners, picked by their unique code for outbound leads
+  customers: [
+    {code:'CUS-0001', name:'Farah Khan', company:'', phone:'9867012345', email:'farah.khan@example.com', type:'End customer', city:'Mumbai'},
+    {code:'CUS-0002', name:'Vikram Rao', company:'', phone:'9900112233', email:'', type:'End customer', city:'Bengaluru'},
+    {code:'CUS-0003', name:'Nisha Patel', company:'Hotel Seabreeze', phone:'9822012321', email:'nisha.patel@example.com', type:'Business owner', city:'Goa'},
+    {code:'CUS-0004', name:'Dr. Amit Shah', company:'Dr. Shah Clinic', phone:'9825098250', email:'amit.shah@example.com', type:'Business owner', city:'Ahmedabad'}
+  ],
+  employees: [
+    {code:'EMP-0001', name:'Pooja Nair', phone:'9833011001', designation:'Sales Executive', department:'Sales'},
+    {code:'EMP-0002', name:'Imran Shaikh', phone:'9833011002', designation:'Showroom Manager', department:'Sales'},
+    {code:'EMP-0003', name:'Deepak Yadav', phone:'9833011003', designation:'Tailoring Supervisor', department:'Production'},
+    {code:'EMP-0004', name:'Kavita Menon', phone:'9833011004', designation:'Accountant', department:'Accounts'}
   ],
   enquiries: [
-    {id:'ENQ-1046', at:ago(0,10), name:'Meera Joshi', phone:'9819922110', ctype:'End consumer', lead:'Incoming', source:'Instagram', etype:'Query', qtype:'Pricing', details:'Price for motorised blackout blinds, 3 windows', biz:'', ref:'', status:'New'},
-    {id:'ENQ-1045', at:ago(0,9), name:'Studio Nest', phone:'9820011223', ctype:'Business', lead:'Incoming', source:'WhatsApp', etype:'Requirement', qtype:'', details:'Sheer + blackout for 4BHK site at Bandra', biz:'ASC-0001', ref:'', status:'Follow-up'},
-    {id:'ENQ-1044', at:ago(1,16), name:'Anil Kapoor', phone:'9876501234', ctype:'End consumer', lead:'Incoming', source:'Architect or Interior Designer Referral', etype:'Requirement', qtype:'', details:'Living room drapes, linen look', biz:'', ref:'ASC-0002', status:'Quoted'},
-    {id:'ENQ-1043', at:ago(1,12), name:'Farah Khan', phone:'9867012345', ctype:'End consumer', lead:'Outbound', source:'Website', etype:'Query', qtype:'Timeline', details:'Delivery time for roman blinds', biz:'', ref:'', status:'Follow-up'},
-    {id:'ENQ-1042', at:ago(2,11), name:'Vikram Rao', phone:'9900112233', ctype:'End consumer', lead:'Incoming', source:'Walk-in', etype:'Requirement', qtype:'', details:'Full home curtains, 9 windows', biz:'', ref:'', status:'Converted'},
-    {id:'ENQ-1041', at:ago(3,15), name:'Loom & Light', phone:'9930045123', ctype:'Business', lead:'Incoming', source:'Google Profile', etype:'Query', qtype:'Product', details:'Fabric catalogue for hotel project', biz:'ASC-0005', ref:'', status:'Quoted'}
+    {id:'ENQ-1046', at:ago(0,10), name:'Meera Joshi', phone:'9819922110', ctype:'End customer', lead:'Incoming', source:'Instagram', etype:'Query', qtype:'Pricing', details:'Price for motorised blackout blinds, 3 windows', cust:'', emp:'', ref:'', status:'New'},
+    {id:'ENQ-1045', at:ago(0,9), name:'Studio Nest', phone:'9820011223', ctype:'Business owner', lead:'Incoming', source:'WhatsApp', etype:'Requirement', qtype:'', details:'Sheer + blackout for 4BHK site at Bandra', cust:'', emp:'', ref:'', status:'Follow-up'},
+    {id:'ENQ-1044', at:ago(1,16), name:'Anil Kapoor', phone:'9876501234', ctype:'End customer', lead:'Incoming', source:'Architect or Interior Designer Referral', etype:'Requirement', qtype:'', details:'Living room drapes, linen look', cust:'', emp:'', ref:'ASC-0002', status:'Quoted'},
+    {id:'ENQ-1043', at:ago(1,12), name:'Farah Khan', phone:'9867012345', ctype:'End customer', lead:'Outbound', source:'', etype:'Query', qtype:'Timeline', details:'Delivery time for roman blinds', cust:'CUS-0001', emp:'', ref:'', status:'Follow-up'},
+    {id:'ENQ-1042', at:ago(2,11), name:'Vikram Rao', phone:'9900112233', ctype:'End customer', lead:'Incoming', source:'Walk-in', etype:'Requirement', qtype:'', details:'Full home curtains, 9 windows', cust:'', emp:'', ref:'', status:'Converted'},
+    {id:'ENQ-1041', at:ago(3,15), name:'Loom & Light', phone:'9930045123', ctype:'Business owner', lead:'Incoming', source:'Google Profile', etype:'Query', qtype:'Product', details:'Fabric catalogue for hotel project', cust:'', emp:'', ref:'', status:'Quoted'}
   ],
   orders: [
     {id:'ORD-2207', cust:'Vikram Rao', prod:'Full-home curtains, 9 windows', val:142000, stage:'Stitching', due:ahead(60*24*6)},
@@ -66,6 +80,15 @@ const DB = {
   ],
   alerts: []
 };
+
+/* Code look-ups used by the enquiry form. To add another one, add an entry here
+   and a matching block in index.html (<id>Acid, <id>List, <id>Note). */
+const LOOKUPS = {
+  cust: {key: 'custCode', prefix: 'CUS', noun: 'customer', rows: () => DB.customers, info: m => [m.company, m.phone, m.city, m.type]},
+  emp:  {key: 'empCode',  prefix: 'EMP', noun: 'employee', rows: () => DB.employees, info: m => [m.designation, m.department, m.phone]},
+  ref:  {key: 'refCode',  prefix: 'ASC', noun: 'associate', rows: () => DB.associates, info: m => [m.company, m.phone, m.type, m.address], canAdd: true}
+};
+const srcText = e => e.source || (e.lead === 'Outbound' ? 'Our follow-up' : '—');
 
 let enqSeq = 1046;
 const addAlert = (a) => DB.alerts.push(Object.assign({id: 'AL' + Math.random().toString(36).slice(2, 8), status: 'Scheduled'}, a));
@@ -121,23 +144,22 @@ const Backend = {
     return {ok: true};
   },
 
-  /* -------- Associates -------- */
-  findAssociate(q) {
-    q = q || {}; const data = DB.associates;
-    const code = String(q.code || '').trim().toUpperCase();
-    if (code) return data.filter(r => r.code.toUpperCase() === code);
-    const n = String(q.any || '').trim().toLowerCase();
-    if (!n) return data.slice();
-    const words = n.split(/\s+/);
-    return data.filter(r => {
-      const hay = (r.code + ' ' + r.name + ' ' + r.company + ' ' + r.phone).toLowerCase();
+  /* -------- Code look-ups -------- */
+  search(target, text) {
+    const words = String(text || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return LOOKUPS[target].rows().filter(r => {
+      const hay = Object.values(r).join(' ').toLowerCase();
       return words.every(w => hay.includes(w));
     });
+  },
+  byCode(target, code) {
+    code = String(code || '').trim().toUpperCase();
+    return LOOKUPS[target].rows().find(r => r.code === code) || null;
   },
 
   addAssociate(a) {
     const code = 'ASC-' + pad4(DB.associates.length + 1);
-    const m = {code, name: a.name, company: a.company, phone: a.phone, type: a.type};
+    const m = {code, name: a.name, company: a.company, phone: a.phone, type: a.type, address: ''};
     DB.associates.push(m);
     // fire-and-forget POST to backend if configured
     if (IS_API_CONFIGURED()) this.post('addAssociate', m).catch(() => {});
@@ -146,19 +168,13 @@ const Backend = {
 
   /* -------- Enquiry submit -------- */
   submitEnquiry(p) {
-    // client-side verification against local DB (fast); server re-verifies
-    if (p.businessAssociateCode && !this.findAssociate({code: p.businessAssociateCode}).length)
-      return {ok: false, field: 'bizCode', message: 'Code not correct. Please enter correct code.'};
-    if (p.referralAssociateCode && !this.findAssociate({code: p.referralAssociateCode}).length)
-      return {ok: false, field: 'refCode', message: 'Code not correct. Please enter correct code.'};
-
     const id = 'ENQ-' + (++enqSeq);
     const q = [];
     const first = p.name.split(' ')[0];
-    q.push({at: ahead(2), ch: 'WhatsApp', to: p.name + ' · ' + p.phone, msg: `Hi ${first}, thank you for contacting Drapesy! Your enquiry ${id} is registered. Our design team will call you shortly.`});
+    q.push({at: ahead(2), ch: 'WhatsApp', to: p.name + ' · ' + p.phone, msg: `Hi ${first}, ${p.leadType === 'Outbound' ? 'thank you for your interest in' : 'thank you for contacting'} Drapesy! Your enquiry ${id} is registered. Our design team will call you shortly.`});
     if (p.email) q.push({at: ahead(5), ch: 'Email', to: p.email, msg: `Drapesy enquiry ${id}: confirmation and what happens next`});
     if (p.referralAssociateCode) {
-      const a = this.findAssociate({code: p.referralAssociateCode})[0];
+      const a = this.byCode('ref', p.referralAssociateCode);
       q.push({at: ahead(10), ch: 'WhatsApp', to: a.name + ' · ' + a.phone, msg: `Thank you for referring ${p.name} to Drapesy. We've registered it as ${id} and will keep you posted.`});
     }
     const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(10, 30, 0, 0);
@@ -169,7 +185,7 @@ const Backend = {
       id, at: new Date(), name: p.name, phone: p.phone, email: p.email,
       ctype: p.customerType, lead: p.leadType, source: p.source,
       etype: p.enquiryType, qtype: p.queryType || '', details: p.details,
-      biz: p.businessAssociateCode || '', ref: p.referralAssociateCode || '',
+      cust: p.customerCode || '', emp: p.employeeCode || '', ref: p.referralAssociateCode || '',
       status: 'New', images: (p.images || []).length
     });
     q.forEach(addAlert);
@@ -219,10 +235,10 @@ function renderAll() {
   $('kpis').innerHTML = [
     ['hl', today, "Enquiries today"], ['', open, 'Open enquiries'], ['', pending().length, 'Alerts queued'], ['', DB.orders.length, 'Orders in progress']
   ].map(k => `<div class="kpi ${k[0]}"><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
-  $('dashRecent').innerHTML = DB.enquiries.slice(0, 5).map(e => `<div class="row"><div class="grow"><b>${esc(e.name)}</b><small>${esc(e.id)} · ${esc(e.etype)}${e.qtype ? ' · ' + esc(e.qtype) : ''} · ${esc(e.source)}</small></div>${statusPill(e.status)}</div>`).join('');
+  $('dashRecent').innerHTML = DB.enquiries.slice(0, 5).map(e => `<div class="row"><div class="grow"><b>${esc(e.name)}</b><small>${esc(e.id)} · ${esc(e.etype)}${e.qtype ? ' · ' + esc(e.qtype) : ''} · ${esc(srcText(e))}</small></div>${statusPill(e.status)}</div>`).join('');
   $('dashAlerts').innerHTML = pending().slice(0, 4).map(a => `<div class="row">${chIc(a.ch)}<div class="grow">${esc(a.msg.length > 70 ? a.msg.slice(0, 70) + '…' : a.msg)}<small>${esc(a.to)} · ${fmtDT(a.at)}</small></div></div>`).join('') || '<p class="note">Nothing queued.</p>';
-  $('enqBody').innerHTML = DB.enquiries.map(e => `<tr class="${e.id === flashId ? 'flashrow' : ''}"><td><b>${esc(e.id)}</b><small>${fmtDT(e.at)}</small></td><td>${esc(e.name)}<small>${esc(e.phone)} · ${esc(e.ctype)}</small></td><td>${esc(e.lead)}<small>${esc(e.source)}</small></td><td>${esc(e.etype)}${e.qtype ? '<small>' + esc(e.qtype) + '</small>' : ''}</td><td>${esc(e.biz || e.ref || '—')}</td><td>${statusPill(e.status)}</td></tr>`).join('');
-  $('ascBody').innerHTML = DB.associates.map(a => `<tr><td><b>${esc(a.code)}</b></td><td>${esc(a.name)}</td><td>${esc(a.company)}</td><td>${esc(a.phone)}</td><td>${esc(a.type)}</td><td>${DB.enquiries.filter(e => e.ref === a.code || e.biz === a.code).length}</td></tr>`).join('');
+  $('enqBody').innerHTML = DB.enquiries.map(e => `<tr class="${e.id === flashId ? 'flashrow' : ''}"><td><b>${esc(e.id)}</b><small>${fmtDT(e.at)}</small></td><td>${esc(e.name)}<small>${esc(e.phone)} · ${esc(e.ctype)}</small></td><td>${esc(e.lead)}<small>${esc(srcText(e))}</small></td><td>${esc(e.etype)}${e.qtype ? '<small>' + esc(e.qtype) + '</small>' : ''}</td><td>${esc(e.cust || e.emp || e.ref || '—')}</td><td>${statusPill(e.status)}</td></tr>`).join('');
+  $('ascBody').innerHTML = DB.associates.map(a => `<tr><td><b>${esc(a.code)}</b></td><td>${esc(a.name)}</td><td>${esc(a.company)}</td><td>${esc(a.phone)}</td><td>${a.type ? esc(a.type) : '<span class="pill p-fu">Details pending</span>'}</td><td>${DB.enquiries.filter(e => e.ref === a.code).length}</td></tr>`).join('');
   $('alBody').innerHTML = DB.alerts.slice().sort((a, b) => a.at - b.at).map(a => `<tr><td>${fmtDT(a.at)}</td><td>${chIc(a.ch)}</td><td>${esc(a.to)}</td><td>${esc(a.msg)}</td><td><span class="pill ${a.status === 'Sent' ? 'p-ok' : 'p-fu'}">${a.status}</span></td><td>${a.status === 'Scheduled' ? `<button class="mini" data-send="${a.id}">Send now</button>` : ''}</td></tr>`).join('');
   $('ordBody').innerHTML = DB.orders.map(o => `<tr><td><b>${esc(o.id)}</b></td><td>${esc(o.cust)}</td><td>${esc(o.prod)}</td><td>₹${o.val.toLocaleString('en-IN')}</td><td><span class="pill p-new">${esc(o.stage)}</span></td><td>${fmtD(o.due)}</td></tr>`).join('');
 }
@@ -250,7 +266,7 @@ $('tries').addEventListener('click', e => {
 
 /* ================= ENQUIRY FORM ================= */
 
-let images = [], currentTarget = null;
+let images = [];
 
 function radios(boxId, name, list, cls) {
   $(boxId).innerHTML = list.map(v => `<label class="chip ${cls ? cls(v) : ''}"><input type="radio" name="${name}" value="${esc(v)}"><span>${esc(v)}</span></label>`).join('');
@@ -264,30 +280,32 @@ $('imgNote').textContent = 'Up to ' + CFG.maxImages + ' images';
 
 const val = name => { const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ''; };
 
+// Shows only the questions that apply to the answers given so far
 function refresh() {
-  const biz = val('ctype') === 'Business', et = val('etype'), qt = val('qtype'), src = $('source').value;
-  $('bizAssocBox').hidden = !biz;
+  const lead = val('lead'), incoming = lead === 'Incoming', et = val('etype'), src = $('source').value;
+  $('custCard').hidden = $('enqCard').hidden = !lead;
+  $('outBox').hidden = lead !== 'Outbound';
+  $('inBox').hidden = !incoming;
+  $('custH').textContent = incoming ? 'Customer and source' : 'Customer';
+  $('custSub').textContent = incoming ? 'Who is enquiring and how they found us' : 'Pick the existing customer by their unique code';
+  $('empBox').hidden = src !== CFG.employeeSource;
   $('refAssocBox').hidden = src !== CFG.referralSource;
   $('qtypeWrap').hidden = et !== 'Query';
   $('detailsWrap').hidden = !et;
-  $('detailsL').innerHTML = (et === 'Requirement' ? 'Requirement details' : 'Enter query in details') + ' <b>*</b>';
+  $('detailsL').innerHTML = (et === 'Requirement' ? 'Requirement details' : 'Query details (remark)') + ' <b>*</b>';
   $('details').placeholder = et === 'Requirement' ? 'Describe what the customer needs' : "Write the customer's question";
-  $('refWrap').hidden = !(et === 'Query' && qt === CFG.refQuery);
-  if (!biz) { $('bizAcid').value = ''; note('biz', ''); }
-  if (src !== CFG.referralSource) { $('refAcid').value = ''; note('ref', ''); }
+  $('refWrap').hidden = !(et === 'Query' && val('qtype') === CFG.refQuery);
 }
 
 document.addEventListener('change', e => {
   if (!e.target.closest('#v-new')) return;
-  if (['ctype', 'etype', 'qtype'].includes(e.target.name) || e.target.id === 'source') refresh();
+  if (['lead', 'ctype', 'etype', 'qtype'].includes(e.target.name) || e.target.id === 'source') refresh();
   clearBad(e.target);
   if (e.isTrusted) manualEdit();
 });
 document.addEventListener('input', e => clearBad(e.target));
 function clearBad(el) { if (!el || !el.classList) return; el.classList.remove('bad'); const b = el.closest && el.closest('.bad-box'); if (b) b.classList.remove('bad-box'); }
 function note(t, text) { const n = $(t + 'Note'); n.textContent = text; n.hidden = !text; }
-$('bizAcid').addEventListener('input', () => note('biz', ''));
-$('refAcid').addEventListener('input', () => note('ref', ''));
 
 function compress(file) {
   return new Promise(resolve => {
@@ -326,31 +344,38 @@ $('thumbs').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { i
 function collect() {
   const errs = [], need = (el, ok, msg, k) => { if (!ok) errs.push({el, msg, k}); };
   const p = {};
-  p.name = $('cName').value.trim(); need($('cName'), p.name, 'Customer name is required', 'name');
-  p.phone = $('cPhone').value.replace(/[\s\-()]/g, '');
-  if (!p.phone) errs.push({el: $('cPhone'), msg: 'Customer number is required', k: 'phone'});
-  else if (!PHONE_RE.test(p.phone)) errs.push({el: $('cPhone'), msg: 'Customer number is not valid (7 to 15 digits)', k: 'phone'});
-  p.email = $('cEmail').value.trim();
-  if (p.email && !EMAIL_RE.test(p.email)) errs.push({el: $('cEmail'), msg: 'Customer email is not valid', k: 'email'});
-  p.customerType = val('ctype'); need($('ctypeBox'), p.customerType, 'Choose the type of customer', 'ctype');
-  if (p.customerType === 'Business') {
-    p.businessAssociateCode = $('bizAcid').value.trim().toUpperCase();
-    need($('bizAcid'), p.businessAssociateCode, 'Business Associate Code is required', 'bizCode');
+  const needCode = t => {
+    const el = $(t + 'Acid'), L = LOOKUPS[t], m = Backend.byCode(t, el.value);
+    const noun = L.noun[0].toUpperCase() + L.noun.slice(1);
+    need(el, m, el.value.trim() ? `${noun} code is not in the list. Please select a correct code` : `${noun} code is required`, L.key);
+    return m;
+  };
+  p.leadType = val('lead'); need($('leadBox'), p.leadType, 'Choose incoming or outbound lead', 'lead');
+  if (!p.leadType) return {p, errs};
+
+  if (p.leadType === 'Outbound') {
+    const c = needCode('cust');
+    if (c) Object.assign(p, {customerCode: c.code, name: c.name, phone: c.phone, email: c.email, customerType: c.type, source: ''});
+  } else {
+    p.name = $('cName').value.trim(); need($('cName'), p.name, 'Customer name is required', 'name');
+    p.phone = $('cPhone').value.replace(/[\s\-()]/g, '');
+    need($('cPhone'), PHONE_RE.test(p.phone), p.phone ? 'Customer number is not valid (7 to 15 digits)' : 'Customer number is required', 'phone');
+    p.email = $('cEmail').value.trim();
+    need($('cEmail'), !p.email || EMAIL_RE.test(p.email), 'Customer email is not valid', 'email');
+    p.customerType = val('ctype'); need($('ctypeBox'), p.customerType, 'Choose end customer or business owner', 'ctype');
+    p.source = $('source').value; need($('source'), p.source, 'Choose the source of the lead', 'source');
+    if (p.source === CFG.employeeSource) p.employeeCode = (needCode('emp') || {}).code;
+    if (p.source === CFG.referralSource) p.referralAssociateCode = (needCode('ref') || {}).code;
   }
-  p.leadType = val('lead'); need($('leadBox'), p.leadType, 'Choose the type of lead', 'lead');
-  p.source = $('source').value; need($('source'), p.source, 'Choose the source of the lead', 'source');
-  if (p.source === CFG.referralSource) {
-    p.referralAssociateCode = $('refAcid').value.trim().toUpperCase();
-    need($('refAcid'), p.referralAssociateCode, 'Referral Associate Code is required', 'refCode');
-  }
+
   p.enquiryType = val('etype'); need($('etypeBox'), p.enquiryType, 'Choose the type of enquiry', 'etype');
   if (p.enquiryType === 'Query') { p.queryType = val('qtype'); need($('qtypeBox'), p.queryType, 'Select the query type', 'qtype'); }
   if (p.enquiryType) {
     p.details = $('details').value.trim();
-    need($('details'), p.details, p.enquiryType === 'Query' ? 'Enter the query in details' : 'Enter the requirement details', 'details');
+    need($('details'), p.details, p.enquiryType === 'Query' ? 'Enter the query details' : 'Enter the requirement details', 'details');
   }
   if (p.enquiryType === 'Query' && p.queryType === CFG.refQuery) {
-    need($('refWrap'), images.length, 'Add at least one reference image', 'images');
+    need($('refWrap'), images.length, 'Add at least one design photo', 'images');
     p.images = images;
   }
   return {p, errs};
@@ -369,7 +394,6 @@ function submitForm(byVoice) {
   if (errs.length) { showErrors(errs, !byVoice); return {ok: false, errs}; }
   $('errBox').hidden = true;
   const res = Backend.submitEnquiry(p);
-  if (!res.ok) { $('errBox').innerHTML = '<b>' + esc(res.message) + '</b>'; $('errBox').hidden = false; return res; }
   showDone(res, p); return Object.assign(res, {p});
 }
 
@@ -382,11 +406,12 @@ function showDone(res, p) {
   $('formView').hidden = true; $('doneView').hidden = false;
   $('doneId').textContent = res.enquiryId;
   const rows = [['Customer', p.name], ['Number', p.phone], ['Customer type', p.customerType]];
-  if (p.businessAssociateCode) rows.push(['Business associate', p.businessAssociateCode]);
-  rows.push(['Lead', p.leadType + ' · ' + p.source]);
+  if (p.customerCode) rows.unshift(['Customer code', p.customerCode]);
+  rows.push(['Lead', p.leadType + (p.source ? ' · ' + p.source : '')]);
+  if (p.employeeCode) rows.push(['Referring employee', p.employeeCode]);
   if (p.referralAssociateCode) rows.push(['Referral associate', p.referralAssociateCode]);
   rows.push(['Enquiry', p.enquiryType + (p.queryType ? ' · ' + p.queryType : '')]);
-  if (p.images && p.images.length) rows.push(['Reference images', p.images.length]);
+  if (p.images && p.images.length) rows.push(['Design photos', p.images.length]);
   $('doneSum').innerHTML = rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('');
   $('doneQ').innerHTML = 'Queued automatically:<br>' + res.alerts.map(a => '• ' + esc(a.ch) + ' → ' + esc(a.to.split(' · ')[0]) + ', ' + fmtDT(a.at)).join('<br>');
   flashId = res.enquiryId; renderAll();
@@ -398,76 +423,115 @@ function resetForm() {
   document.querySelectorAll('#formView input[type=radio]').forEach(r => r.checked = false);
   $('source').value = ''; $('source').classList.remove('bad');
   document.querySelectorAll('.bad-box').forEach(el => el.classList.remove('bad-box'));
-  images = []; renderThumbs(); note('biz', ''); note('ref', ''); $('errBox').hidden = true;
+  images = []; renderThumbs(); Object.keys(LOOKUPS).forEach(t => { note(t, ''); closeList(t); }); $('errBox').hidden = true;
   refresh(); $('doneView').hidden = true; $('formView').hidden = false;
 }
 $('again').onclick = () => { resetForm(); window.scrollTo({top: 0, behavior: 'smooth'}); };
-const formHasData = () => !$('formView').hidden && ($('cName').value || $('cPhone').value || val('ctype') || val('lead') || $('source').value || val('etype'));
+const formHasData = () => !$('formView').hidden && (val('lead') || $('cName').value || $('cPhone').value || val('ctype') || $('source').value || val('etype'));
 
 
-/* ================= ASSOCIATE MODAL ================= */
+/* ================= SEARCHABLE CODE DROPDOWNS ================= */
 
-function openModal(target, mode) {
+const combo = {};   // target -> {matches, active}
+
+function openList(t) {
+  const L = LOOKUPS[t], q = $(t + 'Acid').value;
+  // once a code is selected, show the full list again so it can be changed
+  const matches = Backend.search(t, Backend.byCode(t, q) ? '' : q);
+  combo[t] = {matches, active: -1};
+  $(t + 'List').innerHTML =
+    (matches.map((m, i) => `<div class="assoc-item" role="option" id="${t}Opt${i}" data-i="${i}"><b>${esc(m.code)} · ${esc(m.name)}</b><small>${esc(L.info(m).filter(Boolean).join(' · '))}</small></div>`).join('')
+      || `<div class="empty">No ${L.noun} found. Check the spelling${L.canAdd ? ' or create a new code' : ' or try another detail'}.</div>`)
+    + (L.canAdd ? `<div class="assoc-item addnew" role="option" id="${t}Opt${matches.length}" data-i="${matches.length}"><b>+ Not in the list? Create new ${L.noun} code</b></div>` : '');
+  $(t + 'List').hidden = false;
+  $(t + 'Acid').setAttribute('aria-expanded', 'true');
+  $(t + 'Acid').removeAttribute('aria-activedescendant');
+}
+function closeList(t) {
+  $(t + 'List').hidden = true;
+  $(t + 'Acid').setAttribute('aria-expanded', 'false');
+  $(t + 'Acid').removeAttribute('aria-activedescendant');
+}
+function chooseOption(t, i) {
+  const m = combo[t].matches[i];
+  closeList(t);
+  if (m) applyCode(t, m); else openModal(t);
+}
+
+Object.keys(LOOKUPS).forEach(t => {
+  const inp = $(t + 'Acid'), list = $(t + 'List');
+  inp.addEventListener('focus', () => openList(t));
+  inp.addEventListener('click', () => { if (list.hidden) openList(t); });
+  inp.addEventListener('input', () => {
+    const m = Backend.byCode(t, inp.value);
+    if (m) showCodeNote(t, m); else note(t, '');
+    openList(t);
+  });
+  inp.addEventListener('blur', () => {
+    closeList(t);
+    const m = Backend.byCode(t, inp.value); if (m) inp.value = m.code;
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Escape') return closeList(t);
+    if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+    e.preventDefault();
+    if (list.hidden) return openList(t);
+    const opts = list.querySelectorAll('[data-i]'), c = combo[t];
+    if (e.key === 'Enter') {
+      if (c.active >= 0) chooseOption(t, c.active);
+      else if (c.matches.length === 1) chooseOption(t, 0);
+      return;
+    }
+    if (!opts.length) return;
+    c.active = e.key === 'ArrowDown' ? (c.active + 1) % opts.length : (c.active <= 0 ? opts.length : c.active) - 1;
+    opts.forEach((o, i) => { o.classList.toggle('on', i === c.active); o.setAttribute('aria-selected', i === c.active); });
+    opts[c.active].scrollIntoView({block: 'nearest'});
+    inp.setAttribute('aria-activedescendant', opts[c.active].id);
+  });
+  list.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the input while choosing
+  list.addEventListener('click', e => { const o = e.target.closest('[data-i]'); if (o) chooseOption(t, +o.dataset.i); });
+});
+
+function showCodeNote(t, m) { note(t, '✓ ' + [m.name].concat(LOOKUPS[t].info(m)).filter(Boolean).join(' · ')); }
+function setCode(t, m) {
+  $(t + 'Acid').value = m.code; clearBad($(t + 'Acid'));
+  showCodeNote(t, m); flash(LOOKUPS[t].key);
+}
+function applyCode(t, m) {
+  setCode(t, m);
+  if (A.flow && A.key === LOOKUPS[t].key) advance(`Got it, ${m.code}, ${m.name}.`);
+}
+
+
+/* ================= NEW ASSOCIATE MODAL ================= */
+
+let currentTarget = null;
+
+function openModal(target) {
   currentTarget = target;
-  $('assocModal').hidden = false;
-  $('assocTitle').textContent = target === 'biz' ? 'Business associate' : target === 'ref' ? 'Referral associate' : 'Associate';
-  setTab(mode);
-  if (mode === 'search') {
-    $('assocSearch').value = target ? $(target + 'Acid').value.trim() : '';
-    doAssocSearch();
-    setTimeout(() => $('assocSearch').focus(), 60);
-  } else {
-    ['aName', 'aComp', 'aPhone'].forEach(i => $(i).value = '');
-    $('aErr').hidden = true;
-    setTimeout(() => $('aName').focus(), 60);
-  }
+  const typed = target ? $(target + 'Acid').value.trim() : '';
+  ['aName', 'aComp', 'aPhone', 'aType'].forEach(i => $(i).value = '');
+  if (/^[^\d]+$/.test(typed)) $('aName').value = title(typed);   // carry over the name that was searched
+  $('aErr').hidden = true; $('assocModal').hidden = false;
+  setTimeout(() => $('aName').focus(), 60);
 }
 function closeModal() { $('assocModal').hidden = true; currentTarget = null; }
-function setTab(w) { const s = w === 'search'; $('tabSearch').classList.toggle('on', s); $('tabAdd').classList.toggle('on', !s); $('paneSearch').hidden = !s; $('paneAdd').hidden = s; }
-$('tabSearch').onclick = () => { setTab('search'); doAssocSearch(); };
-$('tabAdd').onclick = () => setTab('add');
-$('bizFindBtn').onclick = () => openModal('biz', 'search');
-$('bizAddBtn').onclick = () => openModal('biz', 'add');
-$('refFindBtn').onclick = () => openModal('ref', 'search');
-$('refAddBtn').onclick = () => openModal('ref', 'add');
-$('addAssocTop').onclick = () => openModal(null, 'add');
+$('refAddBtn').onclick = () => openModal('ref');
+$('addAssocTop').onclick = () => openModal(null);
 $('assocClose').onclick = closeModal;
 $('assocModal').addEventListener('click', e => { if (e.target.id === 'assocModal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('assocModal').hidden) closeModal(); });
-$('assocSearch').addEventListener('input', doAssocSearch);
-
-let lastMatches = [];
-function doAssocSearch() {
-  lastMatches = Backend.findAssociate({any: $('assocSearch').value});
-  $('assocResults').innerHTML = lastMatches.length
-    ? lastMatches.map((m, i) => `<button type="button" class="assoc-item" data-i="${i}"><b>${esc(m.code)} · ${esc(m.name)}</b><small>${esc([m.company, m.phone, m.type].filter(Boolean).join(' · '))}</small></button>`).join('')
-    : '<div class="empty">No associates found. Use the “Add new” tab to create one.</div>';
-}
-$('assocResults').addEventListener('click', e => {
-  const b = e.target.closest('[data-i]');
-  if (b && currentTarget) applyAssociate(currentTarget, lastMatches[+b.dataset.i]);
-});
 $('aSave').onclick = () => {
-  const name = $('aName').value.trim(), phone = $('aPhone').value.replace(/[\s\-()]/g, '');
-  if (!name || !PHONE_RE.test(phone)) {
-    $('aErr').textContent = !name ? 'Name is required.' : 'Enter a valid contact number.';
-    $('aErr').hidden = false; return;
-  }
-  const m = Backend.addAssociate({name, company: $('aComp').value.trim(), phone, type: $('aType').value});
-  toast('Associate ' + m.code + ' created'); renderAll();
-  if (currentTarget) applyAssociate(currentTarget, m); else closeModal();
+  const name = $('aName').value.trim(), company = $('aComp').value.trim(), phone = $('aPhone').value.replace(/[\s\-()]/g, '');
+  const dup = DB.associates.find(a => a.phone === phone);
+  const err = !name ? 'Associate name is required.' : !PHONE_RE.test(phone) ? 'Enter a valid associate number (7 to 15 digits).'
+    : !company ? 'Company name is required.' : dup ? `This number already belongs to ${dup.code}, ${dup.name}.` : '';
+  $('aErr').textContent = err; $('aErr').hidden = !err;
+  if (err) return;
+  const m = Backend.addAssociate({name, company, phone, type: $('aType').value}), target = currentTarget;
+  toast('Associate ' + m.code + ' created'); renderAll(); closeModal();
+  if (target) applyCode(target, m);
 };
-
-function setCode(target, m) {
-  $(target + 'Acid').value = m.code; clearBad($(target + 'Acid'));
-  note(target, '✓ ' + m.name + (m.company ? ' · ' + m.company : '') + ' · ' + m.code);
-  flash(target === 'biz' ? 'bizCode' : 'refCode');
-}
-function applyAssociate(target, m) {
-  setCode(target, m); closeModal();
-  const k = target === 'biz' ? 'bizCode' : 'refCode';
-  if (A.flow && A.key === k) advance(`Got it, ${m.code}, ${m.name}.`);
-}
 
 
 /* ================= ASSISTANT ENGINE ================= */
@@ -509,7 +573,8 @@ const setRadio = (name, v, k) => {
 };
 
 function codeLookup(t, target) {
-  const tl = norm(t);
+  const tl = norm(t), L = LOOKUPS[target], pre = L.prefix.toLowerCase();
+  const addChip = L.canAdd ? ['Add new associate'] : [], orAdd = L.canAdd ? ', or “add new associate”' : '';
   if (A.sub && A.sub.type === 'pick') {
     const ms = A.sub.matches;
     if (ms.length === 1 && isYes(t)) { setCode(target, ms[0]); return {ok: true, ack: `Using ${ms[0].code}, ${ms[0].name}.`}; }
@@ -517,35 +582,48 @@ function codeLookup(t, target) {
     if (ms.length > 1 && ord && ms[ord - 1]) { setCode(target, ms[ord - 1]); return {ok: true, ack: `Using ${ms[ord - 1].code}, ${ms[ord - 1].name}.`}; }
     const chosen = ms.find(m => tl.includes(m.code.toLowerCase()));
     if (chosen) { setCode(target, chosen); return {ok: true, ack: `Using ${chosen.code}.`}; }
-    if (isNo(t)) { A.sub = null; return {ok: false, msg: 'Okay. Say another name, the associate code, or “add new associate”.', chips: ['Add new associate']}; }
+    if (isNo(t)) { A.sub = null; return {ok: false, msg: `Okay. Say another name or the ${L.noun} code${orAdd}.`, chips: addChip}; }
   }
-  if (/\b(add|new|create|naya|nayi|banao)\b/.test(tl)) {
-    openModal(target, 'add'); A.sub = {type: 'waitAdd'};
+  if (L.canAdd && /\b(add|new|create|naya|nayi|banao)\b/.test(tl)) {
+    openModal(target); A.sub = {type: 'waitAdd'};
     return {pending: true, msg: "I've opened the add-associate form. Save the new associate and I'll pick up the code automatically."};
   }
   let digits = '';
-  const m1 = tl.match(/asc[\s-]*(\d{1,4})/);
+  const m1 = tl.match(new RegExp(pre + '[\\s-]*(\\d{1,4})'));
   if (m1) digits = m1[1];
   else {
-    const toks = tl.split(' ').filter(w => !['asc', 'ask', 'a', 's', 'c', 'code', 'is', 'the', 'number', 'hai', 'associate'].includes(w));
+    const toks = tl.split(' ').filter(w => ![pre, ...pre, 'ask', 'code', 'is', 'the', 'number', 'hai', L.noun].includes(w));
     if (toks.length && toks.every(w => /^\d+$/.test(w) || w in NUMW || w === 'double' || w === 'triple')) digits = wordsToDigits(toks.join(' '));
   }
   if (digits && digits.length <= 4) {
-    const code = 'ASC-' + pad4(digits), f = Backend.findAssociate({code});
-    if (f.length) { setCode(target, f[0]); return {ok: true, ack: `${code}, ${f[0].name}.`}; }
-    return {ok: false, msg: `Code not correct: ${code} is not in the associates list. Say the code again, or a name to search.`};
+    const code = L.prefix + '-' + pad4(digits), f = Backend.byCode(target, code);
+    if (f) { setCode(target, f); return {ok: true, ack: `${code}, ${f.name}.`}; }
+    return {ok: false, msg: `Code not correct: ${code} is not in the ${L.noun} list. Say the code again, or a name to search.`};
   }
-  const term = tl.replace(/\b(search|find|dhundo|dhoondo|look ?up|for|associate|naam|name|is|hai|ka|ki|the|architect|designer|interior|ar)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!term) return {ok: false, msg: 'Say the associate code, a name to search, or “add new associate”.'};
-  const ms = Backend.findAssociate({any: term}).slice(0, 4);
-  if (!ms.length) return {ok: false, msg: `No associate found for “${term}”. Try another name, the code, or say “add new associate”.`, chips: ['Add new associate']};
+  const term = tl.replace(/\b(search|find|dhundo|dhoondo|look ?up|for|associate|customer|employee|naam|name|is|hai|ka|ki|the|architect|designer|interior|ar)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!term) return {ok: false, msg: `Say the ${L.noun} code or a name to search${orAdd}.`};
+  const ms = Backend.search(target, term).slice(0, 4);
+  if (!ms.length) return {ok: false, msg: `No ${L.noun} found for “${term}”. Try another name or the code${orAdd}.`, chips: addChip};
   A.sub = {type: 'pick', matches: ms};
   if (ms.length === 1) return {pending: true, msg: `I found ${ms[0].code}, ${ms[0].name}${ms[0].company ? ' of ' + ms[0].company : ''}. Use this one?`, chips: ['Yes', 'No']};
-  return {pending: true, msg: 'I found these:\n' + ms.map((m, i) => `${i + 1}. ${m.code} · ${m.name} (${m.company})`).join('\n') + '\nWhich one?', chips: ms.map(m => m.code)};
+  return {pending: true, msg: 'I found these:\n' + ms.map((m, i) => `${i + 1}. ${m.code} · ${m.name}${L.info(m)[0] ? ' (' + L.info(m)[0] + ')' : ''}`).join('\n') + '\nWhich one?', chips: ms.map(m => m.code)};
 }
 
+const isIn = () => val('lead') === 'Incoming';
+
 const STEPS = [
-  {key: 'name', ask: () => "What is the customer's name?",
+  {key: 'lead', ask: () => 'First, is this an incoming lead or an outbound lead?', chips: () => CFG.leadTypes,
+    handle(t) {
+      const tl = norm(t); let v = '';
+      if (/out|outgoing|we called|humne|cold|outreach/.test(tl)) v = 'Outbound';
+      else if (/in|incoming|inbound|aaya|aayi|came|called us|unhone|walked/.test(tl)) v = 'Incoming';
+      if (!v) return {ok: false, msg: 'Please say “incoming” or “outbound”.'};
+      setRadio('lead', v, 'lead'); return {ok: true, ack: v + '.'};
+    }},
+  {key: 'custCode', when: () => val('lead') === 'Outbound',
+    ask: () => 'Which customer is it? Say their name, number or customer code.',
+    handle: t => codeLookup(t, 'cust')},
+  {key: 'name', when: isIn, ask: () => "What is the customer's name?",
     handle(t) {
       let v = t.trim().replace(/[.?!]+$/, '');
       for (let i = 0; i < 4; i++) v = v.replace(/^(ok|okay|so|the|customer'?s?|name|naam|is|hai|its|it's|uska|unka)\b[\s,:]*/i, '');
@@ -553,14 +631,14 @@ const STEPS = [
       if (v.length < 2) return {ok: false, msg: "I didn't catch the name. Please say the customer's name."};
       v = title(v.toLowerCase()); setVal('cName', v, 'name'); return {ok: true, ack: `Got it, ${v}.`};
     }},
-  {key: 'phone', ask: () => "What's the customer's mobile number?",
+  {key: 'phone', when: isIn, ask: () => "What's the customer's mobile number?",
     handle(t) {
       let p = wordsToDigits(t);
       if (/^91\d{10}$/.test(p)) p = '+' + p;
       if (!PHONE_RE.test(p)) return {ok: false, msg: `That doesn't look like a valid number${p ? ' (I heard ' + p + ')' : ''}. Please say the 7 to 15 digit mobile number.`};
       setVal('cPhone', p, 'phone'); return {ok: true, ack: `Number noted: ${p.split('').join(' ')}.`};
     }},
-  {key: 'email', ask: () => "Customer's email? It's optional, say “skip” if you don't have it.", chips: () => ['Skip'],
+  {key: 'email', when: isIn, ask: () => "Customer's email? It's optional, say “skip” if you don't have it.", chips: () => ['Skip'],
     handle(t) {
       const tl = norm(t);
       if (/^(skip|no|nahi|nahin|none|na|not available|pata nahi|later|nothing)\b/.test(tl)) { A.emailAsked = true; return {ok: true, ack: 'Skipping email.'}; }
@@ -569,26 +647,15 @@ const STEPS = [
       if (!EMAIL_RE.test(e) || e.length > 120) return {ok: false, msg: `“${e}” isn't a valid email. Say it like “rahul dot mehta at gmail dot com”, or say skip.`, chips: ['Skip']};
       A.emailAsked = true; setVal('cEmail', e, 'email'); return {ok: true, ack: `Email ${e}.`};
     }},
-  {key: 'ctype', ask: () => 'Is this an end consumer or a business customer, like an architect or interior designer?', chips: () => CFG.customerTypes,
+  {key: 'ctype', when: isIn, ask: () => 'Is this an end customer, or a business owner looking for products for a project?', chips: () => CFG.customerTypes,
     handle(t) {
       const tl = norm(t); let v = '';
-      if (/business|b2b|architect|designer|firm|company|dealer|trade|studio/.test(tl)) v = 'Business';
-      else if (/end|consumer|customer|individual|retail|personal|ghar|home|normal|direct|owner/.test(tl)) v = 'End consumer';
-      if (!v) return {ok: false, msg: 'Please say “end consumer” or “business”.'};
+      if (/business|b2b|owner|project|architect|designer|firm|company|dealer|trade|studio/.test(tl)) v = 'Business owner';
+      else if (/end|consumer|customer|individual|retail|personal|ghar|home|normal|direct/.test(tl)) v = 'End customer';
+      if (!v) return {ok: false, msg: 'Please say “end customer” or “business owner”.'};
       setRadio('ctype', v, 'ctype'); return {ok: true, ack: v + '.'};
     }},
-  {key: 'bizCode', when: () => val('ctype') === 'Business',
-    ask: () => "Business customers need their associate code. Say the code, a name to search, or “add new associate”.", chips: () => ['Add new associate'],
-    handle: t => codeLookup(t, 'biz')},
-  {key: 'lead', ask: () => 'Is it an incoming lead or outbound?', chips: () => CFG.leadTypes,
-    handle(t) {
-      const tl = norm(t); let v = '';
-      if (/out|outgoing|we called|humne|cold|outreach/.test(tl)) v = 'Outbound';
-      else if (/in|incoming|inbound|aaya|aayi|came|called us|unhone|walked/.test(tl)) v = 'Incoming';
-      if (!v) return {ok: false, msg: 'Please say “incoming” or “outbound”.'};
-      setRadio('lead', v, 'lead'); return {ok: true, ack: v + '.'};
-    }},
-  {key: 'source', ask: () => 'Where did the lead come from? For example Google, walk-in, Instagram, WhatsApp, website or a referral.', chips: () => CFG.leadSources,
+  {key: 'source', when: isIn, ask: () => 'Where did the lead come from? For example Google, walk-in, Instagram, WhatsApp, website or a referral.', chips: () => CFG.leadSources,
     handle(t) {
       const tl = norm(t), wasWhich = A.sub && A.sub.type === 'refWhich'; let v = '';
       A.sub = null;
@@ -605,7 +672,10 @@ const STEPS = [
       if (!v) return {ok: false, msg: "I couldn't match that source. Pick one below or say it again."};
       $('source').value = v; refresh(); clearBad($('source')); flash('source'); return {ok: true, ack: `Source: ${v}.`};
     }},
-  {key: 'refCode', when: () => $('source').value === CFG.referralSource,
+  {key: 'empCode', when: () => isIn() && $('source').value === CFG.employeeSource,
+    ask: () => 'Which employee referred this lead? Say their name, department or employee code.',
+    handle: t => codeLookup(t, 'emp')},
+  {key: 'refCode', when: () => isIn() && $('source').value === CFG.referralSource,
     ask: () => 'Who referred this lead? Say the architect or designer’s name or associate code.', chips: () => ['Add new associate'],
     handle: t => codeLookup(t, 'ref')},
   {key: 'etype', ask: () => 'Is this a query or a requirement?', chips: () => CFG.enquiryTypes,
@@ -616,7 +686,7 @@ const STEPS = [
       if (!v) return {ok: false, msg: 'Please say “query” or “requirement”.'};
       setRadio('etype', v, 'etype'); return {ok: true, ack: v + '.'};
     }},
-  {key: 'qtype', when: () => val('etype') === 'Query', ask: () => 'What is the query about: design, product, pricing, timeline, or a customer design reference?', chips: () => CFG.queryTypes,
+  {key: 'qtype', when: () => val('etype') === 'Query', ask: () => 'What is the query about: design, product, pricing, timeline, or a custom design reference?', chips: () => CFG.queryTypes,
     handle(t) {
       const tl = norm(t); let v = '';
       if (/reference|photo|image|picture|tasveer|pic/.test(tl)) v = CFG.refQuery;
@@ -635,14 +705,14 @@ const STEPS = [
       setVal('details', v.charAt(0).toUpperCase() + v.slice(1), 'details'); return {ok: true, ack: 'Details noted.'};
     }},
   {key: 'images', when: () => val('etype') === 'Query' && val('qtype') === CFG.refQuery,
-    ask: () => 'Since this is a design reference, please add at least one reference image using the upload box in the form. I’ll continue as soon as it’s added.', chips: () => ['Upload image'],
+    ask: () => 'Since this is a design reference, please add at least one design photo using the upload box in the form. I’ll continue as soon as it’s added.', chips: () => ['Upload image'],
     handle() { return images.length ? {ok: true, ack: 'Images added.'} : {ok: false, msg: 'I still don’t see an image. Tap “Upload image” to add one.', chips: ['Upload image']}; }},
   {key: 'confirm', ask: () => 'Here is the summary:\n' + summary() + '\n\nShall I register this enquiry?', speak: () => "Here's the summary on screen. Shall I register this enquiry?", chips: () => ['Yes, register', 'Change something', 'Cancel'],
     handle(t) {
       const tl = norm(t);
       if (/change|edit|update|badlo|badal|modify|galat|wrong|fix/.test(tl) || isNo(t)) {
         const k = fieldFrom(tl);
-        if (!k) return {ok: false, msg: 'What would you like to change?', chips: ['Name', 'Phone', 'Email', 'Customer type', 'Lead type', 'Source', 'Enquiry type', 'Details']};
+        if (!k) return {ok: false, msg: 'What would you like to change?', chips: isIn() ? ['Lead type', 'Name', 'Phone', 'Email', 'Customer type', 'Source', 'Enquiry type', 'Details'] : ['Lead type', 'Customer code', 'Enquiry type', 'Details']};
         clearKey(k); advance('Okay.'); return {done: true};
       }
       const k2 = fieldFrom(tl); if (k2 && tl.split(' ').length <= 3) { clearKey(k2); advance('Okay.'); return {done: true}; }
@@ -653,22 +723,31 @@ const STEPS = [
 
 function summary() {
   const L = [];
-  L.push('• Customer: ' + $('cName').value + ' · ' + $('cPhone').value + ($('cEmail').value ? ' · ' + $('cEmail').value : ''));
-  L.push('• Type: ' + val('ctype') + ($('bizAcid').value ? ' (' + $('bizAcid').value + ')' : ''));
-  L.push('• Lead: ' + val('lead') + ' · ' + $('source').value + ($('refAcid').value ? ' (' + $('refAcid').value + ')' : ''));
+  if (isIn()) {
+    const code = $('source').value === CFG.employeeSource ? $('empAcid').value : $('source').value === CFG.referralSource ? $('refAcid').value : '';
+    L.push('• Lead: Incoming · ' + $('source').value + (code ? ' (' + code + ')' : ''));
+    L.push('• Customer: ' + $('cName').value + ' · ' + $('cPhone').value + ($('cEmail').value ? ' · ' + $('cEmail').value : ''));
+    L.push('• Type: ' + val('ctype'));
+  } else {
+    const c = Backend.byCode('cust', $('custAcid').value);
+    L.push('• Lead: Outbound');
+    L.push('• Customer: ' + c.code + ' · ' + c.name + ' · ' + c.phone);
+  }
   L.push('• Enquiry: ' + val('etype') + (val('etype') === 'Query' && val('qtype') ? ' · ' + val('qtype') : ''));
   L.push('• Details: ' + $('details').value);
-  if (!$('refWrap').hidden) L.push('• Reference images: ' + images.length);
+  if (!$('refWrap').hidden) L.push('• Design photos: ' + images.length);
   return L.join('\n');
 }
 
 function fieldFrom(tl) {
-  const map = [['email', /mail/], ['phone', /phone|number|mobile|contact/], ['bizCode', /business (associate|code)/], ['refCode', /referr?al|associate|code/],
-    ['ctype', /customer type|type of customer|business|consumer/], ['name', /name|naam/], ['lead', /lead|incoming|outbound/], ['source', /source/],
-    ['qtype', /query type/], ['etype', /enquiry type|type of enquiry|requirement|query/], ['details', /detail|description|message/], ['images', /image|photo|picture/]];
-  const hit = map.find(m => m[1].test(tl)); if (!hit) return null;
-  if (hit[0] === 'refCode' && !$('refAcid').value && $('bizAcid').value) return 'bizCode';
-  return hit[0];
+  const map = [['custCode', /customer code|partner/], ['empCode', /employee|staff/], ['refCode', /associate|referr?al|architect|designer/],
+    ['email', /mail/], ['phone', /phone|number|mobile|contact/], ['ctype', /customer type|type of customer|business|consumer|end customer/],
+    ['name', /name|naam/], ['source', /source/], ['lead', /lead|incoming|outbound/], ['qtype', /query type/],
+    ['etype', /enquiry type|type of enquiry|requirement|query/], ['details', /detail|description|message|remark/], ['images', /image|photo|picture/],
+    ['custCode', /code|customer/], ['empCode', /code/], ['refCode', /code/]];
+  // only offer to change fields that are part of the current path
+  const hit = map.find(m => { const st = stepOf(m[0]); return m[1].test(tl) && (!st.when || st.when()); });
+  return hit ? hit[0] : null;
 }
 
 function clearKey(k) {
@@ -677,8 +756,8 @@ function clearKey(k) {
   if (k === 'email') { $('cEmail').value = ''; A.emailAsked = false; }
   if (['ctype', 'lead', 'etype', 'qtype'].includes(k)) document.querySelectorAll(`input[name="${k}"]`).forEach(r => r.checked = false);
   if (k === 'source') $('source').value = '';
-  if (k === 'bizCode') { $('bizAcid').value = ''; note('biz', ''); }
-  if (k === 'refCode') { $('refAcid').value = ''; note('ref', ''); }
+  const t = Object.keys(LOOKUPS).find(t => LOOKUPS[t].key === k);
+  if (t) { $(t + 'Acid').value = ''; note(t, ''); }
   if (k === 'details') $('details').value = '';
   if (k === 'images') { images = []; renderThumbs(); }
   refresh();
@@ -690,8 +769,9 @@ function isFilled(k) {
     case 'phone': return PHONE_RE.test($('cPhone').value.replace(/[\s\-()]/g, ''));
     case 'email': return A.emailAsked || EMAIL_RE.test($('cEmail').value.trim());
     case 'ctype': case 'lead': case 'etype': case 'qtype': return !!val(k);
-    case 'bizCode': return !!$('bizAcid').value.trim();
-    case 'refCode': return !!$('refAcid').value.trim();
+    case 'custCode': return !!Backend.byCode('cust', $('custAcid').value);
+    case 'empCode': return !!Backend.byCode('emp', $('empAcid').value);
+    case 'refCode': return !!Backend.byCode('ref', $('refAcid').value);
     case 'source': return !!$('source').value;
     case 'details': return !!$('details').value.trim();
     case 'images': return images.length > 0;
@@ -743,7 +823,6 @@ function doSubmit() {
     return;
   }
   if (r.errs) { advance("I can't register yet: " + r.errs[0].msg + '.'); return; }
-  if (r.field) { clearKey(r.field); advance(r.message); return; }
   say(r.message || 'Could not save.');
 }
 
@@ -785,14 +864,14 @@ function handle(text) {
     const e = DB.enquiries.find(x => x.id === 'ENQ-' + idm[1]);
     if (!e) return say(`I couldn't find ENQ-${idm[1]}.`);
     flashId = e.id; go('enquiries');
-    return say(`${e.id}: ${e.name}, ${e.etype}${e.qtype ? ' about ' + e.qtype.toLowerCase() : ''}, from ${e.source}. Status: ${e.status}. Details: ${e.details}`);
+    return say(`${e.id}: ${e.name}, ${e.etype}${e.qtype ? ' about ' + e.qtype.toLowerCase() : ''}, source: ${srcText(e)}. Status: ${e.status}. Details: ${e.details}`);
   }
   if (wantsEnq && (/(new|naya|nayi|nai|register|create|enter|fill|generate|add|dal|daal|banao|start|form|karo|lena|leni|book|log)/.test(t))) {
     const nm = text.match(/\b(?:for|customer)\s+([A-Za-z][A-Za-z .]{1,40})$/i);
     return startFlow(nm ? nm[1].trim() : null);
   }
   if (wantsEnq || /lead/.test(t)) { go('enquiries'); return say(`Here are all ${DB.enquiries.length} enquiries, newest first.`, ['New enquiry', 'Aaj kitni enquiries aayi?']); }
-  if (/(add|new|naya|create).*(associate|architect|designer)/.test(t)) { go('associates'); openModal(null, 'add'); return say('Opened the add-associate form.'); }
+  if (/(add|new|naya|create).*(associate|architect|designer)/.test(t)) { go('associates'); openModal(null); return say('Opened the add-associate form.'); }
   if (/associate|architect|designer/.test(t)) { go('associates'); return say(`${DB.associates.length} associates on record.`); }
   if (/(send|bhejo|bhej).*(remind|alert|whats|follow|message)/.test(t)) { const n = sendDue(); go('alerts'); return say(n ? `Sent ${n} queued alerts (simulated).` : 'Nothing is queued right now.'); }
   if (/remind|follow|alert|notif|whats ?app|pending/.test(t)) {
@@ -970,8 +1049,8 @@ function demoImage() {
   return c.toDataURL('image/jpeg', .8);
 }
 
-const DEMO = ['Naya enquiry daalo', 'Rahul Mehta', 'nine eight two zero one two three four five six', 'rahul dot mehta at gmail dot com', 'end consumer', 'incoming',
-  'architect referral', 'Neha Sharma', 'haan', 'query', 'customer design reference',
+const DEMO = ['Naya enquiry daalo', 'incoming', 'Rahul Mehta', 'nine eight two zero one two three four five six', 'rahul dot mehta at gmail dot com', 'end customer',
+  'architect referral', 'Neha Sharma', 'haan', 'query', 'custom design reference',
   'Customer wants sheer linen curtains like this photo for a 12 foot living room window, with a blackout layer behind',
   '__IMG__', 'yes, register it'];
 
